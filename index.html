@@ -1,0 +1,230 @@
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); }
+    #app {
+      max-width: 390px;
+      margin: 0 auto;
+      min-height: 700px;
+      background: linear-gradient(160deg, #fff0f6 0%, #ffe4f0 50%, #ffd6e8 100%);
+      border-radius: 28px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 0 32px;
+      border: 2px solid #f4c0d1;
+    }
+    .page { display: none; width: 100%; flex-direction: column; align-items: center; padding: 28px 20px 16px; min-height: 660px; position: relative; }
+    .page.active { display: flex; }
+    .dots { display: flex; gap: 8px; position: absolute; top: 18px; left: 50%; transform: translateX(-50%); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #f4c0d1; transition: background 0.3s; }
+    .dot.active { background: #d4537e; }
+    .char-wrap { position: relative; display: flex; justify-content: center; }
+    .char { font-size: 96px; line-height: 1; filter: drop-shadow(0 4px 12px #f4c0d180); user-select: none; }
+    .char.big { font-size: 140px; animation: float 3s ease-in-out infinite; }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+    @keyframes bounceIn { 0%{transform:scale(0.5);opacity:0} 70%{transform:scale(1.1)} 100%{transform:scale(1);opacity:1} }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    .bubble {
+      background: #fff;
+      border: 2px solid #f4c0d1;
+      border-radius: 20px;
+      padding: 18px 20px;
+      margin: 14px 0 10px;
+      width: 100%;
+      position: relative;
+      box-shadow: 0 4px 18px #f4c0d140;
+      animation: fadeUp 0.5s ease both;
+    }
+    .bubble::before {
+      content: '';
+      position: absolute;
+      bottom: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 8px solid transparent;
+      border-top-color: #f4c0d1;
+    }
+    .bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: #fff;
+    }
+    .bubble-top::before { bottom: auto; top: -16px; border-top-color: transparent; border-bottom-color: #f4c0d1; }
+    .bubble-top::after { bottom: auto; top: -12px; border-top-color: transparent; border-bottom-color: #fff; }
+    .bubble p { font-size: 15px; line-height: 1.7; color: #72243e; }
+    .bubble p b { color: #d4537e; font-weight: 500; }
+    .title { font-size: 22px; font-weight: 500; color: #72243e; margin-top: 16px; text-align: center; }
+    .subtitle { font-size: 14px; color: #993556; margin-top: 6px; text-align: center; opacity: 0.8; }
+    .btn {
+      margin-top: auto;
+      background: linear-gradient(135deg, #ed93b1, #d4537e);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 14px 44px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 4px 16px #d4537e40;
+      transition: transform 0.15s, box-shadow 0.15s;
+      letter-spacing: 0.3px;
+    }
+    .btn:active { transform: scale(0.96); box-shadow: 0 2px 8px #d4537e30; }
+    .hearts { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+    .heart { position: absolute; font-size: 18px; animation: rise 4s ease-in infinite; opacity: 0; }
+    @keyframes rise { 0%{opacity:0;transform:translateY(0) scale(0.5)} 20%{opacity:0.7} 80%{opacity:0.3} 100%{opacity:0;transform:translateY(-120px) scale(1.2)} }
+    .star-row { display: flex; gap: 10px; justify-content: center; margin: 6px 0 0; }
+    .star { font-size: 14px; animation: twinkle 2s ease-in-out infinite; }
+    .star:nth-child(2) { animation-delay: 0.4s; }
+    .star:nth-child(3) { animation-delay: 0.8s; }
+    @keyframes twinkle { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+    .page4-char { animation: bounceIn 0.7s cubic-bezier(.36,.07,.19,.97) both, float 3s 0.7s ease-in-out infinite; }
+    .progress { font-size: 12px; color: #993556; opacity: 0.6; margin-top: 8px; }
+    .char-img {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid #f4c0d1;
+    box-shadow: 0 4px 12px #f4c0d180;
+  }
+
+  .char-img.big {
+    width: 180px;
+    height: 180px;
+    animation: float 3s ease-in-out infinite;
+  }
+  </style>
+
+  <div id="app" role="main">
+    <div class="hearts" id="hearts"></div>
+
+    <!-- Page 1: Welcome -->
+    <div class="page active" id="p1">
+      <div class="dots">
+        <div class="dot active"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+      <div style="height:44px"></div>
+      <div class="char-wrap">
+        <img class="char-img" src="https://m.media-amazon.com/images/I/61btsrd-4oL._AC_UF1000,1000_QL80_.jpg">
+      </div>
+      <div class="title">สวัสดีคับ พี่คนสวย 🌸</div>
+      <div class="subtitle">มีข้อความจากคนที่รักคุณเข้ามา</div>
+      <div class="bubble" style="margin-top: 24px;">
+        <p>ฉันคือ เอเจนซี่ส่วนตัวของเขาเอาจดหมายของเขามาส่งให้คุณ<b>ช่วยอ่านหน่อยนะ</b>, พร้อมนะคับนี่คือจดหมายจากเขาถึงคุณ💗</p>
+      </div>
+      <div class="star-row"><span class="star">✦</span><span class="star">✦</span><span class="star">✦</span></div>
+      <button class="btn" onclick="startMusic();goTo(2)" style="margin-top: 32px;">อ่านต่อ →</button>
+      <p class="progress">1 / 4</p>
+    </div>
+
+    <!-- Page 2: Failure & Sorry -->
+    <div class="page" id="p2">
+      <div class="dots">
+        <div class="dot"></div><div class="dot active"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+      <div style="height:44px"></div>
+      <div class="bubble bubble-top" style="margin-top: 4px;">
+        <p>ทำอะไรอยู่เป็นยังไงบ้างทุกอย่างโอเครดีรึเปล่าเธอเป็นอะไรมั้ย เค้าอยากถามเธออย่างงี้มาทุกวันเลยเค้าเป็นห่วงและคิดถึงเธอมากๆขอโทษที่ทำให้เหมือนอยู่ตัวคนเดียวนะ เค้ารู้ว่าตัวเค้าทำร้ายความรู้สึกเธอไปเค้าไม่รู้จะแสดงออกไปยังไงว่าเค้าเสียใจจริงๆทั้งตอนที่ทำและหลังจากนั้น เค้าพยายามจำที่ตัวเองทำผิดและจัดการกับคำพูดตัวเองแต่ครั้งนี้เค้าเผลอพูดออกไปจริงๆโดยไม่คิดให้ดีว่ามันจะทำให้เธอรู้สึกไม่ดี เค้าทำร้ายจิตใจเธอเค้ายินดียอมรับว่าตัวเค้าทำผิดต่อเธอ เค้ารู้เค้าทำผิดไปนับหลายครั้งจนไม่น่าให้อภัย</p>
+      </div>
+      <div class="char-wrap" style="margin-top: 16px;">
+        <img class="char-img" src="https://m.media-amazon.com/images/I/61btsrd-4oL._AC_UF1000,1000_QL80_.jpg">
+      </div>
+      <div style="text-align:center; margin-top:12px;">
+        <p style="font-size:15px; color:#72243e; line-height:1.6;">จากจดหมายเหมือนเค้าจะเป็นผู้ชายเฮงซวยคนนึงที่ทำผิดกับคุณหลายครั้งมาก😢<br>พี่คนสวยนี่<b style="color:#d4537e;">เป็นคนที่ใจดีมากๆเลยนะ</b>.</p>
+      </div>
+      <div style="margin-top: auto; display:flex; gap: 12px; padding-top: 16px;">
+        <button class="btn" style="background: #f4c0d1; color: #993556; box-shadow: none;" onclick="goTo(1)">← กลับ</button>
+        <button class="btn" onclick="goTo(3)">ไปต่อ →</button>
+      </div>
+      <p class="progress">2 / 4</p>
+    </div>
+
+    <!-- Page 3: How I'll fix it -->
+    <div class="page" id="p3">
+      <div class="dots">
+        <div class="dot"></div><div class="dot"></div><div class="dot active"></div><div class="dot"></div>
+      </div>
+      <div style="height:44px"></div>
+      <div class="bubble bubble-top" style="margin-top: 4px;">
+        <p style="margin-top: 12px;">ระหว่างเรื่องของเราเค้าอยากทำให้ทุกอย่างมันดีขึ้น ทั้งตัวเค้าและความสัมพันธ์ ทุกครั้งที่เรามีปัญหากันเค้าพยายามหาวิธีวิดีโอคำแนะนำที่จะปรับปรุงให้มันดีขึ้นทุกครั้งขอโทษที่ต้องทำให้เธอเจ็บบ่อยครั้งนะครับ เค้ายินดีนะที่จะเปลี่ยนแต่ไม่ใช่เพื่อคนอื่นแต่เพื่อที่จะอยู่กับเธอต่อ เค้าจะตั้งใจมองในมุมมองของเธอให้มากขึ้นเอาใจใส่กับความรู้สึกเธอให้มากขึ้นเค้ารู้เค้ามันไม่น่าให้อภัยแต่เค้าจะเปลี่ยนมัน เค้าอยากไปนะทุกที่ที่มีเธออยู่ขอโทษที่ยึดติดจนพูดแย่ๆไปเธอคือสิ่งสำคัญสิ่งเดียวของเค้าคนที่เค้าอยากเจอเสมอเค้ารู้ว่ามันเหมือนเห็นแก่ตัวแต่เค้าไม่อยากไปจากเธอเลย บางอย่างมันคงเหมือนทำไมเค้ามาพูดตอนนี้แต่สำหรับเค้าเธอคือโลกทั้งใบของเค้าเสมอ เค้าเสียใจอย่างที่สุดที่ทำร้ายเธอและเสียใจที่จะไม่มีเธอจริงๆ🌷</p>
+      </div>
+      <div class="char-wrap" style="margin-top: 12px;">
+        <img class="char-img" src="https://m.media-amazon.com/images/I/61btsrd-4oL._AC_UF1000,1000_QL80_.jpg">
+      </div>
+      <div style="margin-top: auto; display:flex; gap: 12px; padding-top: 16px;">
+        <button class="btn" style="background: #f4c0d1; color: #993556; box-shadow: none;" onclick="goTo(2)">← กลับ</button>
+        <button class="btn" onclick="goTo(4)">ไปต่อ →</button>
+      </div>
+      <p class="progress">3 / 4</p>
+    </div>
+
+    <!-- Page 4: I love you -->
+    <div class="page" id="p4">
+      <div class="dots">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot active"></div>
+      </div>
+      <div style="height:32px"></div>
+      <div class="char-wrap">
+        <img class="char-img big page4-char" src="https://m.media-amazon.com/images/I/61btsrd-4oL._AC_UF1000,1000_QL80_.jpg">
+      </div>
+      <div class="bubble" style="margin-top: 20px;">
+        <p style="text-align: center; font-size: 17px; line-height: 1.8;">
+          <b>เค้ารู้หลายครั้งนิสัยเค้าเหมือนเด็กน้อยปากดีแต่เด็กคนนี้รักเธอจริงๆนะ ไม่เคยอยากทะเลาะกับเธอไม่อยากทำร้ายเธอ รู้สึกผิดที่พลาดบ่อยครั้ง เค้ารู้สึกผิดกับเธอและตัวเองจากใจจริงๆเค้าจะเปลี่ยนให้มันดีขึ้น เค้าก็อยากรู้เธอจะคิดยังไงกับเค้าในตอนนี้บ้างแต่เค้าจะพยายามให้มันนดีขึ้นใส่ใจเธอและคำพูดให้มากขึ้นจะอยู่ในมุมมองให้มากขึ้นพูดดีๆให้รู้เรื่องให้เยอะขึ้นเป็นแฟนเธอที่อยากเป็นให้ได้ สำหรับเค้าเธอคือคนเดียวที่เค้าอยากอยู่ด้วยเค้ายินดีที่จะปรับอะไรก็ตามเค้ารักเธอนะครับ</b><br><br><br>
+          เหมือนเขาจะรู้สึกผิดกับเรื่องของคุณมากๆนะเขาอาจจะเหมือนไม่แคร์แล้วปล่อยเรื่องนี้มันผ่านๆไปแต่เชื่อฉันเถอะเขาไม่ได้อยากทำให้คุณรู้สึกแย่หรอก เขาพยายามหาวิธีพัฒนาตัวเองให้ดีขึ้นทำอะไรให้คุณมีความสุขมากขึ้น เขาอาจจะเผลอทำร้ายความรู้สึกคุณหลายครั้งแต่เขาแคร์ว่าคุณเป็นยังไงทุกครั้งคำพูดและการแสดงออกของเค้าอาจจะไม่ดีเท่าไหร่แต่เขาแคร์และเสียใจทุกครั้งที่เขาทะเลาะกับคุณและพร้อมพัฒนาจริงๆนะ ฉันก็พูดไม่ค่อยดีเท่าไหร่แต่ก็อยากให้คุณทั้งสองลงเอยกันด้วยดีนะขอบคุณที่อ่านมาถึงตรงนี้นะคับข้อความสุดท้ายเขาฝากบอกมาว่าคุณคือความอบอุ่นเดียวที่เขายินดีจะเสียทุกอย่างให้เพราะคุณคือคนที่เขาวางใจเพียงคนเดียวที่ในชีวิตเขาคิดถึงอยากคุยและรักคุณที่สุดเลยนะ🌸💗
+        </p>
+      </div>
+      <div class="star-row" style="margin-top: 10px;"><span class="star">💗</span><span class="star">💗</span><span class="star">💗</span></div>
+      <button class="btn" onclick="replay()" style="margin-top: 20px;">อ่านอีกครั้ง 🌸</button>
+      <p class="progress">4 / 4</p>
+    </div>
+  </div>
+
+  <script>
+  function goTo(n) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('p' + n).classList.add('active');
+    if (n === 4) spawnHearts();
+  }
+  function replay() { goTo(1); }
+  function spawnHearts() {
+    const c = document.getElementById('hearts');
+    c.innerHTML = '';
+    const emojis = ['💗','🌸','✦','💕','🌷'];
+    for (let i = 0; i < 14; i++) {
+      const h = document.createElement('span');
+      h.className = 'heart';
+      h.textContent = emojis[i % emojis.length];
+      h.style.left = (Math.random() * 90 + 5) + '%';
+      h.style.bottom = (Math.random() * 30) + '%';
+      h.style.animationDelay = (Math.random() * 3) + 's';
+      h.style.animationDuration = (3 + Math.random() * 2) + 's';
+      c.appendChild(h);
+    }
+  }
+
+  let player;
+
+  function startMusic() {
+    if (player) return; // กันสร้างซ้ำ
+
+    player = document.createElement("iframe");
+    player.src = "https://www.youtube.com/embed/LGnYT2onEZU?autoplay=1&mute=1&loop=1&playlist=LGnYT2onEZU";
+    player.width = "0";
+    player.height = "0";
+    player.allow = "autoplay";
+    document.body.appendChild(player);
+
+    // 👉 หลังจากเล่นแล้ว ค่อยเอา mute ออก
+    setTimeout(() => {
+      player.src = "https://www.youtube.com/embed/LGnYT2onEZU?autoplay=1&mute=0&loop=1&playlist=LGnYT2onEZU";
+    }, 1500);
+  }
+  </script>
